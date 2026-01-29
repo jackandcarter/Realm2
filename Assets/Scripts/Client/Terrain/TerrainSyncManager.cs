@@ -34,6 +34,8 @@ namespace Client.Terrain
         private bool _realtimeConnected;
 
         public event Action<ApiError> SyncError;
+        public event Action<RealmChunkState> ChunkUpdated;
+        public event Action<string> ChunkRemoved;
 
         private void Awake()
         {
@@ -188,6 +190,31 @@ namespace Client.Terrain
                 }));
         }
 
+        public bool TryResolveChunkId(Vector2Int chunkCoords, out string chunkId)
+        {
+            chunkId = null;
+            if (_cache == null)
+            {
+                return false;
+            }
+
+            foreach (var state in _cache.GetAllChunks())
+            {
+                if (state == null || state.IsDeleted)
+                {
+                    continue;
+                }
+
+                if (state.ChunkX == chunkCoords.x && state.ChunkZ == chunkCoords.y)
+                {
+                    chunkId = state.ChunkId;
+                    return !string.IsNullOrWhiteSpace(chunkId);
+                }
+            }
+
+            return false;
+        }
+
         private IEnumerator SyncRoutine()
         {
             yield return _apiClient.GetSnapshot(
@@ -288,6 +315,8 @@ namespace Client.Terrain
                 _lastPayloads[state.ChunkId] = state.Payload;
                 _payloadApplier.ReloadChunk(info);
             }
+
+            ChunkUpdated?.Invoke(state.Clone());
         }
 
         private void HandleChunkRemoved(string chunkId)
@@ -298,6 +327,7 @@ namespace Client.Terrain
             }
 
             _lastPayloads.Remove(chunkId);
+            ChunkRemoved?.Invoke(chunkId);
         }
 
         private void HandleRealtimeClosed(string _)

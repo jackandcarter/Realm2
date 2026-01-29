@@ -1,4 +1,5 @@
 using Client.Terrain;
+using Building;
 using UnityEngine;
 
 namespace Client.World
@@ -17,6 +18,7 @@ namespace Client.World
         [SerializeField] private TerrainSyncManager terrainSyncManager;
         [SerializeField] private TerrainSyncBootstrap terrainSyncBootstrap;
         [SerializeField] private RuntimePlotManager runtimePlotManager;
+        [SerializeField] private ConstructionSyncManager constructionSyncManager;
 
         private void Awake()
         {
@@ -59,6 +61,7 @@ namespace Client.World
             terrainSyncManager = EnsureComponent(terrainSyncManager, root, "TerrainSyncManager");
             terrainSyncBootstrap = EnsureComponent(terrainSyncBootstrap, root, "TerrainSyncBootstrap");
             runtimePlotManager = EnsureComponent(runtimePlotManager, root, "RuntimePlotManager");
+            constructionSyncManager = EnsureComponent(constructionSyncManager, root, "ConstructionSyncManager");
         }
 
         private static T EnsureComponent<T>(T existing, Transform parent, string name) where T : Component
