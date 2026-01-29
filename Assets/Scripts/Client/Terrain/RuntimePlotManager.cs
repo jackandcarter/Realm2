@@ -75,6 +75,22 @@ namespace Client.Terrain
             return CreateSnapshot();
         }
 
+        public bool TryGetPlotContainingBounds(Bounds bounds, out BuildPlotDefinition plot)
+        {
+            plot = null;
+
+            foreach (var instance in _plots.Values)
+            {
+                if (BoundsContainXZ(instance.Definition.Bounds, bounds))
+                {
+                    plot = new BuildPlotDefinition(instance.Definition);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public bool TryCreatePlot(BuildPlotDefinition definition, bool persist = true, bool ignorePermissions = false)
         {
             return TryCreatePlot(definition, out _, persist, ignorePermissions);
@@ -485,6 +501,19 @@ namespace Client.Terrain
             }
 
             return buildZoneService.ValidatePlacement(bounds, out failureReason);
+        }
+
+        private static bool BoundsContainXZ(Bounds container, Bounds candidate)
+        {
+            var containerMin = container.min;
+            var containerMax = container.max;
+            var candidateMin = candidate.min;
+            var candidateMax = candidate.max;
+
+            return candidateMin.x >= containerMin.x &&
+                   candidateMax.x <= containerMax.x &&
+                   candidateMin.z >= containerMin.z &&
+                   candidateMax.z <= containerMax.z;
         }
     }
 }
