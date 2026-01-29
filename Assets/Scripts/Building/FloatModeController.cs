@@ -9,6 +9,7 @@ namespace Building
     {
         [FormerlySerializedAs("transformHandle")]
         [SerializeField] private SimpleTransformHandle floatTransformHandle;
+        [SerializeField] private ConstructionPlacementValidator placementValidator;
 
         private ConstructionInstance _activeInstance;
         private bool _isFloating;
@@ -28,6 +29,11 @@ namespace Building
                 go.hideFlags = HideFlags.HideInHierarchy;
                 floatTransformHandle = go.AddComponent<SimpleTransformHandle>();
                 DontDestroyOnLoad(go);
+            }
+
+            if (placementValidator == null)
+            {
+                placementValidator = FindFirstObjectByType<ConstructionPlacementValidator>();
             }
         }
 
@@ -74,6 +80,19 @@ namespace Building
             }
 
             var instance = _activeInstance;
+            if (placementValidator != null)
+            {
+                if (!placementValidator.TryFinalizePlacement(instance, out var failureReason))
+                {
+                    if (!string.IsNullOrWhiteSpace(failureReason))
+                    {
+                        Debug.LogWarning(failureReason);
+                    }
+
+                    return;
+                }
+            }
+
             ApplyPlacementConstraints(instance);
             instance.MarkPlaced();
             PlacementFinalized?.Invoke(instance);
